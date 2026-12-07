@@ -66,8 +66,8 @@ public abstract class MixinServerChunkManager {
 
 		if (this.level.dimension().equals(Level.OVERWORLD)) {
 			int radius = FireblanketConfig.get(ConfigSpecs.FORCED_LOAD_RADIUS);
-			int min = (int) Math.floor(-radius / 16);
-			int max = (int) Math.ceil(radius / 16);
+			int min = -radius / 16;
+			int max = radius / 16;
 
 			int width = (max - min) + 1;
 
