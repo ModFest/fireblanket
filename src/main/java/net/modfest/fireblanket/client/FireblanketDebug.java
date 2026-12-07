@@ -5,13 +5,16 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.components.debug.DebugEntryNoop;
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.modfest.fireblanket.FireblanketConstants;
 
 import java.util.function.Consumer;
@@ -20,9 +23,9 @@ import java.util.function.Consumer;
  * @author Ampflower
  */
 public final class FireblanketDebug {
-	public static final Identifier RENDER_REGION_VISUALIZE = DebugScreenEntries.register(FireblanketConstants.id("render_region_visualize"), new DebugEntryNoop());
-	public static final Identifier ENTITY_TICK_TIMES = DebugScreenEntries.register(FireblanketConstants.id("entity_tick_times"), new DebugEntryNoop());
-	public static final Identifier BLOCK_TICK_TIMES = DebugScreenEntries.register(FireblanketConstants.id("block_tick_times"), new DebugEntryNoop());
+	public static final ResourceKey<DebugScreenEntry> RENDER_REGION_VISUALIZE = register("render_region_visualize", new DebugEntryNoop());
+	public static final ResourceKey<DebugScreenEntry> ENTITY_TICK_TIMES = register("entity_tick_times", new DebugEntryNoop());
+	public static final ResourceKey<DebugScreenEntry> BLOCK_TICK_TIMES = register("block_tick_times", new DebugEntryNoop());
 
 	private static final KeyMapping.Category DEBUG_KEY_CATEGORY = KeyMapping.Category.register(FireblanketConstants.id("debug"));
 
@@ -51,6 +54,11 @@ public final class FireblanketDebug {
 		});
 	}
 
+	private static ResourceKey<DebugScreenEntry> register(String name, DebugScreenEntry entry) {
+		ResourceKey<DebugScreenEntry> key = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, FireblanketConstants.id(name));
+		Registry.register(BuiltInClientRegistries.DEBUG_SCREEN_ENTRY, key, entry);
+		return key;
+	}
 
 	public static void toggleTickTimes(Consumer<Component> feedback) {
 		final DebugScreenEntryList debugEntries = Minecraft.getInstance().debugEntries;

@@ -17,7 +17,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.ResourceKeyArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
@@ -25,7 +25,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
@@ -46,7 +45,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
-import static net.minecraft.commands.Commands.LEVEL_OWNERS;
+import static net.minecraft.commands.CommandPermissionLevels.LEVEL_OWNERS;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -428,7 +427,7 @@ public final class RegionCommand {
 					.then(literal("in")
 						.then(literal("worldedit")
 							.requires(WORLDEDIT)
-							.then(argument("filter", BlockPredicateArgument.blockPredicate(cra))
+							.then(argument("filter", BlockPredicateArgument.blockPredicate())
 								.executes(ctx -> {
 									return applyBlocksToRegion(ctx, WorldEditCompat.getSelection(ctx), BlockPredicateArgument.getBlockPredicate(ctx, "filter"), attach);
 								})
@@ -452,7 +451,7 @@ public final class RegionCommand {
 									return applyBlocksToRegion(ctx, BoundingBox.fromCorners(corner1, corner2), cbp -> cbp.getEntity() != null, attach);
 								})
 							)
-							.then(argument("filter", BlockPredicateArgument.blockPredicate(cra))
+							.then(argument("filter", BlockPredicateArgument.blockPredicate())
 								.executes(ctx -> {
 									BlockPos corner1 = BlockPosArgument.getBlockPos(ctx, "corner1");
 									BlockPos corner2 = BlockPosArgument.getBlockPos(ctx, "corner2");
@@ -468,11 +467,11 @@ public final class RegionCommand {
 					)
 				)
 				.then(literal("be-type")
-					.then(argument("type", ResourceKeyArgument.key(Registries.BLOCK_ENTITY_TYPE))
+					.then(argument("type", ResourceArgument.resource(Registries.BLOCK_ENTITY_TYPE))
 						.executes(ctx -> {
 							RenderRegion r = getRegion(ctx);
 							RenderRegions regions = getRegions(ctx);
-							Identifier id = ctx.getArgument("type", ResourceKey.class).identifier();
+							Identifier id = ResourceArgument.getResource(ctx, "type", Registries.BLOCK_ENTITY_TYPE).key().identifier();
 							if (attach) {
 								regions.attachBlockEntityType(r, id);
 							} else {
@@ -484,11 +483,11 @@ public final class RegionCommand {
 					)
 				)
 				.then(literal("entity-type")
-					.then(argument("type", ResourceKeyArgument.key(Registries.ENTITY_TYPE))
+					.then(argument("type", ResourceArgument.resource(Registries.ENTITY_TYPE))
 						.executes(ctx -> {
 							RenderRegion r = getRegion(ctx);
 							RenderRegions regions = getRegions(ctx);
-							Identifier id = ctx.getArgument("type", ResourceKey.class).identifier();
+							Identifier id = ResourceArgument.getResource(ctx, "type", Registries.ENTITY_TYPE).key().identifier();
 							if (attach) {
 								regions.attachEntityType(r, id);
 							} else {

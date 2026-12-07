@@ -1,9 +1,9 @@
 [versions]
-loom = "1.15.+"
+loom = "1.19.+"
 
-mc = "26.3"
+mc = "26.4-rc-2"
 fl = "0.19.3"
-fapi = "0.161.0+26.3"
+fapi = "0.167.1+26.4"
 
 nettyIoUring = "4.2.7.Final"
 zstd = "1.5.7-7"

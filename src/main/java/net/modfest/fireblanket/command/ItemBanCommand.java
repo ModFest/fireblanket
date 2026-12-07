@@ -4,15 +4,15 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.ResourceKeyArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.modfest.fireblanket.compat.roles.Roles;
 import net.modfest.fireblanket.config.EffectiveConfig;
 
-import static net.minecraft.commands.Commands.LEVEL_OWNERS;
+import static net.minecraft.commands.CommandPermissionLevels.LEVEL_OWNERS;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -24,12 +24,12 @@ public final class ItemBanCommand {
 			.then(literal("add")
 				.then(argument("value", StringArgumentType.greedyString())
 					// Delegate suggestions to the registry argument type
-					.suggests(ResourceKeyArgument.key(Registries.ITEM)::listSuggestions)
+					.suggests(ResourceArgument.resource(Registries.ITEM)::listSuggestions)
 					.executes(s -> execAdd(s.getSource(), StringArgumentType.getString(s, "value")))))
 			.then(literal("remove")
 				.then(
 					argument("value", StringArgumentType.greedyString())
-						.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+						.suggests((ctx, builder) -> SuggestionContext.suggest(
 							EffectiveConfig.BANNED_ITEMS_RAW,
 							builder,
 							Identifier::toString,
@@ -47,7 +47,7 @@ public final class ItemBanCommand {
 	}
 
 	private static int execAdd(CommandSourceStack src, String value) {
-		if (EffectiveConfig.addItemBan(src.registryAccess(), value)) {
+		if (EffectiveConfig.addItemBan(src.holderGetters(), value)) {
 			src.sendSuccess(() -> Component.literal("Successfully added " + value + "."), false);
 		} else {
 			src.sendFailure(Component.literal("Didn't add as it is already banned"));
@@ -56,7 +56,7 @@ public final class ItemBanCommand {
 	}
 
 	private static int execRemove(CommandSourceStack src, String value) {
-		if (EffectiveConfig.removeItemBan(src.registryAccess(), value)) {
+		if (EffectiveConfig.removeItemBan(src.holderGetters(), value)) {
 			src.sendSuccess(() -> Component.literal("Successfully removed " + value + "."), false);
 		} else {
 			src.sendFailure(Component.literal("Didn't remove as it wasn't banned"));

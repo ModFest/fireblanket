@@ -4,9 +4,9 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -145,7 +145,7 @@ public final class CommandUtils {
 			return false;
 		}
 
-		if (Commands.LEVEL_OWNERS.check(player.permissions())) {
+		if (CommandPermissionLevels.LEVEL_OWNERS.check(player.permissions())) {
 			return true;
 		}
 

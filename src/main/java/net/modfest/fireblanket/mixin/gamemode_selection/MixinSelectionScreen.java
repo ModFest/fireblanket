@@ -17,13 +17,13 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(GameModeSwitcherScreen.class)
 public class MixinSelectionScreen {
 	/**
-	 * Replaces a {@link net.minecraft.world.entity.Entity#hasPermissionLevel(int)} check with the one in {@link CanSwitchGameMode}.
+	 * Replaces a {@link PermissionCheck#check(PermissionSet)} check with the one in {@link CanSwitchGameMode}.
 	 */
 	@Redirect(method = "switchToHoveredGameMode(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/screens/debug/GameModeSwitcherScreen$GameModeIcon;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/permissions/PermissionCheck;check(Lnet/minecraft/server/permissions/PermissionSet;)Z"))
 	private static boolean redirectPermissionCheck(
 		PermissionCheck ignoredCheck,
 		PermissionSet ignoredSet,
-		@Local(argsOnly = true) Minecraft minecraft
+		@Local(argsOnly = true, name = "minecraft") Minecraft minecraft
 	) {
 		return CanSwitchGameMode.canSwitchGameMode(minecraft.player);
 	}

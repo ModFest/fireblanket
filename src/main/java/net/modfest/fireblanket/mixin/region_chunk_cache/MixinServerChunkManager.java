@@ -3,7 +3,7 @@ package net.modfest.fireblanket.mixin.region_chunk_cache;
 import net.minecraft.server.level.ChunkResult;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Util;
+import net.minecraft.util.DevUtil;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.Level;
@@ -135,7 +135,7 @@ public abstract class MixinServerChunkManager {
 					ChunkResult<ChunkAccess> optionalChunk = completableFuture.join();
 					ChunkAccess chunkx = optionalChunk.orElse(null);
 					if (chunkx == null) {
-						throw Util.pauseInIde(new IllegalStateException("Chunk not there when requested: " + optionalChunk.getError()));
+						throw DevUtil.pauseInIde(new IllegalStateException("Chunk not there when requested: " + optionalChunk.getError()));
 					} else {
 						// Put in the cache for next time
 						cache[cacheIdx] = chunk;

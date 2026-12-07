@@ -1,6 +1,9 @@
 package net.modfest.fireblanket.util;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.modfest.fireblanket.mixin.accessor.CommandBoxAccessor;
+import net.modfest.fireblanket.mixin.gamemode_selection.MixinSelectionScreen;
 
 public class CanSwitchGameMode {
 	/**
@@ -10,10 +13,12 @@ public class CanSwitchGameMode {
 	 * <p>
 	 * This is useful when using player-roles as that can be used to
 	 * give /gamemode without giving the whole permission level
-	 * @see net.modfest.fireblanket.mixin.gamemode_selection.MixinSelectionScreen
+	 * @see MixinSelectionScreen
 	 */
+	@SuppressWarnings("unchecked")
 	public static boolean canSwitchGameMode(LocalPlayer player) {
-		var dispatcher = player.connection.getCommands();
+		var suggestions =  player.connection.commandSuggestions();
+		var dispatcher = ((CommandBoxAccessor<SuggestionContext>) suggestions).getDispatcher();
 		return dispatcher.getRoot().getChild("gamemode") != null;
 	}
 }

@@ -19,7 +19,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 
-import static net.minecraft.commands.Commands.LEVEL_OWNERS;
+import static net.minecraft.commands.CommandPermissionLevels.LEVEL_OWNERS;
 import static net.minecraft.commands.Commands.literal;
 
 public final class DumpCommand {

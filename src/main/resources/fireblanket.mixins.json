@@ -17,6 +17,7 @@
 		"accessor.CommandBlockMinecartEntityAccessor",
 		"accessor.EntityTypeAccessor",
 		"accessor.ItemFrameAccessor",
+		"accessor.ParseBox$ResultAccessor",
 		"accessor.ServerChunkManagerAccessor",
 		"accessor.ServerCommandSourceAccessor",
 		"accessor.ServerLoginNetworkHandlerAccessor",
@@ -129,6 +130,7 @@
 	},
 	"client": [
 		"accessor.ClientLoginNetworkHandlerAccessor",
+		"accessor.CommandBoxAccessor",
 		"accessor.ParticleManagerAccessor",
 		"client.MixinByteBufferBuilder",
 		"client.MixinClientPlayNetworkHandler",

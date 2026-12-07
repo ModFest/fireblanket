@@ -1,8 +1,8 @@
 package net.modfest.fireblanket.config;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -52,7 +52,7 @@ public final class EffectiveConfig {
 	/**
 	 * Explicitly reinitializes parts of the effective config that caches registry or level data.
 	 */
-	public static void apply(RegistryAccess access) {
+	public static void apply(HolderGetter.Provider access) {
 		BANNED_ITEMS.clear();
 		ADVENTURE_FIXED_ENTITIES.clear();
 
@@ -61,20 +61,20 @@ public final class EffectiveConfig {
 	}
 
 	// region Item Ban
-	public static boolean isItemBanned(final RegistryAccess access, final ItemStack container) {
+	public static boolean isItemBanned(final HolderGetter.Provider access, final ItemStack container) {
 		return isItemBanned(access, container.getItem());
 	}
 
-	public static boolean isItemBanned(final RegistryAccess access, final Item value) {
+	public static boolean isItemBanned(final HolderGetter.Provider access, final Item value) {
 		// Alt lookup: access.lookup(Registries.ITEM).get().getKey(item)
 		return BANNED_ITEMS.contains(value);
 	}
 
-	public static boolean addItemBan(final RegistryAccess access, final String raw) {
+	public static boolean addItemBan(final HolderGetter.Provider access, final String raw) {
 		return add(access, Registries.ITEM, ConfigSpecs.BANNED_ITEMS, BANNED_ITEMS_RAW, BANNED_ITEMS, raw);
 	}
 
-	public static boolean removeItemBan(final RegistryAccess access, final String raw) {
+	public static boolean removeItemBan(final HolderGetter.Provider access, final String raw) {
 		return remove(access, Registries.ITEM, ConfigSpecs.BANNED_ITEMS, BANNED_ITEMS_RAW, BANNED_ITEMS, raw);
 	}
 	// endregion
@@ -84,11 +84,11 @@ public final class EffectiveConfig {
 		return isAdventureFixedEntity(container.registryAccess(), container.getType());
 	}
 
-	public static boolean isAdventureFixedEntity(final RegistryAccess access, final EntityType<?> value) {
+	public static boolean isAdventureFixedEntity(final HolderGetter.Provider access, final EntityType<?> value) {
 		return ADVENTURE_FIXED_ENTITIES.contains(value);
 	}
 
-	public static boolean addAdventureFixedEntity(final RegistryAccess access, final String raw) {
+	public static boolean addAdventureFixedEntity(final HolderGetter.Provider access, final String raw) {
 		return add(
 			access,
 			Registries.ENTITY_TYPE,
@@ -99,7 +99,7 @@ public final class EffectiveConfig {
 		);
 	}
 
-	public static boolean removeAdventureFixedEntity(final RegistryAccess access, final String raw) {
+	public static boolean removeAdventureFixedEntity(final HolderGetter.Provider access, final String raw) {
 		return remove(
 			access,
 			Registries.ENTITY_TYPE,
@@ -113,7 +113,7 @@ public final class EffectiveConfig {
 
 	// region Config
 	private static <T> boolean add(
-		final RegistryAccess access,
+		final HolderGetter.Provider access,
 		final ResourceKey<Registry<T>> registry,
 		final ConfigSpec<? extends Collection<String>> configSpec,
 		final Collection<Identifier> ids,
@@ -138,7 +138,7 @@ public final class EffectiveConfig {
 	}
 
 	private static <T> boolean remove(
-		final RegistryAccess access,
+		final HolderGetter.Provider access,
 		final ResourceKey<Registry<T>> registry,
 		final ConfigSpec<? extends Collection<String>> configSpec,
 		final Collection<Identifier> ids,
@@ -164,7 +164,7 @@ public final class EffectiveConfig {
 	// endregion
 
 	private static <T> void iterate(
-		final RegistryAccess access,
+		final HolderGetter.Provider access,
 		final ResourceKey<Registry<T>> registry,
 		final ConfigSpec<? extends Iterable<String>> configSpec,
 		final Consumer<T> consumer
@@ -173,7 +173,7 @@ public final class EffectiveConfig {
 	}
 
 	private static <T> void iterate(
-		final RegistryAccess access,
+		final HolderGetter.Provider access,
 		final ResourceKey<Registry<T>> registry,
 		final Iterable<String> iterable,
 		final Consumer<T> consumer
@@ -212,7 +212,7 @@ public final class EffectiveConfig {
 	}
 
 	private static <T> void iterateIds(
-		final RegistryAccess access,
+		final HolderGetter.Provider access,
 		final ResourceKey<Registry<T>> registry,
 		final Iterable<Identifier> iterable,
 		final Consumer<T> consumer

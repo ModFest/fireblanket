@@ -9,8 +9,8 @@ import net.minecraft.world.entity.Entity;
 import net.modfest.fireblanket.compat.roles.Roles;
 import net.modfest.fireblanket.util.TextUtil;
 
-import static net.minecraft.commands.Commands.LEVEL_GAMEMASTERS;
-import static net.minecraft.commands.Commands.LEVEL_OWNERS;
+import static net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS;
+import static net.minecraft.commands.CommandPermissionLevels.LEVEL_OWNERS;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 

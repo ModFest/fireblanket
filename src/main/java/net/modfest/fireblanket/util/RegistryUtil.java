@@ -1,9 +1,10 @@
 package net.modfest.fireblanket.util;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
@@ -23,7 +24,7 @@ public final class RegistryUtil {
 	private static final Pattern SPACES = Pattern.compile("\\s+");
 
 	public static <T> Iterable<? extends Holder<T>> getResources(
-		final RegistryAccess access,
+		final HolderLookup.Provider access,
 		final ResourceKey<Registry<T>> registry,
 		final String raw
 	) {
@@ -37,9 +38,9 @@ public final class RegistryUtil {
 			return Set.of();
 		}
 
-		final Registry<T> theRegistry;
+		final HolderLookup.RegistryLookup<T> theRegistry;
 		{
-			final Optional<Registry<T>> optional = access.lookup(registry);
+			final Optional<? extends HolderLookup.RegistryLookup<T>> optional = access.lookup(registry);
 			if (optional.isEmpty()) {
 				return Set.of();
 			}
@@ -63,7 +64,7 @@ public final class RegistryUtil {
 			} else {
 				final Identifier id = Identifier.tryParse(str);
 				if (id != null) {
-					theRegistry.get(id).ifPresent(holders::add);
+					theRegistry.listElements().filter(holder -> holder.is(id)).findFirst().ifPresent(holders::add);
 				}
 			}
 		}
@@ -72,14 +73,14 @@ public final class RegistryUtil {
 	}
 
 	public static <T> Iterable<? extends Holder<T>> readTag(
-		final Registry<T> registry,
+		final HolderLookup.RegistryLookup<T> registry,
 		final Identifier tag
 	) {
 		return registry.getTagOrEmpty(TagKey.create(registry.key(), tag));
 	}
 
 	public static <T> Stream<? extends Holder<T>> streamTag(
-		final Registry<T> registry,
+		final HolderLookup.RegistryLookup<T> registry,
 		final Identifier tag
 	) {
 		return registry.get(TagKey.create(registry.key(), tag))
@@ -88,7 +89,7 @@ public final class RegistryUtil {
 	}
 
 	public static <T> Stream<? extends Holder<T>> streamEntries(
-		final Registry<T> registry,
+		final HolderLookup<T> registry,
 		final Glob glob
 	) {
 		return registry.listElements()
@@ -96,16 +97,16 @@ public final class RegistryUtil {
 	}
 
 	public static <T> Stream<? extends Holder<T>> streamTagEntries(
-		final Registry<T> registry,
+		final HolderLookup<T> registry,
 		final Glob glob
 	) {
-		return registry.getTags()
+		return registry.listTags()
 			.filter(glob::test)
 			.flatMap(HolderSet::stream);
 	}
 
 	public static <T> @Nullable T access(
-		final RegistryAccess access,
+		final HolderGetter.Provider access,
 		final ResourceKey<Registry<T>> registry,
 		final Identifier id
 	) {

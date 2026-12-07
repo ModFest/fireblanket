@@ -1,15 +1,17 @@
 package net.modfest.fireblanket.mixin.opto;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.ParseBox;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.level.BaseCommandBlock;
 import net.modfest.fireblanket.FireblanketConstants;
+import net.modfest.fireblanket.mixin.accessor.ParseBox$ResultAccessor;
 import net.modfest.fireblanket.mixinsupport.CommandBlockShim;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
@@ -36,7 +38,7 @@ public abstract class MixinCommandBlockExecutor implements CommandBlockShim {
 	@Unique
 	private String fireblanket$cache$command;
 	@Unique
-	private SoftReference<ParseResults<CommandSourceStack>> fireblanket$cache$parseResults;
+	private SoftReference<ParseResults<ParseContext>> fireblanket$cache$parseResults;
 
 	@Unique
 	private Instant fireblanket$lastOutput$time;
@@ -54,12 +56,11 @@ public abstract class MixinCommandBlockExecutor implements CommandBlockShim {
 	)
 	private void fireblanket$executeCached(
 		final Commands self,
-		final CommandSourceStack source,
+		final CommandSourceStack sender,
 		final String command
 	) {
-		final ParseResults<CommandSourceStack> parseResults = fireblanket$fetchCachedResults(self, source, command);
-
-		self.performCommand(parseResults, this.fireblanket$cache$command);
+		final ParseResults<ParseContext> parseResults = fireblanket$fetchCachedResults(self, ParseContext.of(sender), command);
+		Commands.performCommand(sender, new ParseBox.Result(command, parseResults), this.fireblanket$cache$command);
 	}
 
 	@Inject(
@@ -91,7 +92,6 @@ public abstract class MixinCommandBlockExecutor implements CommandBlockShim {
 		return fireblanket$lazy$lastOutput(text);
 	}
 
-	@SuppressWarnings("MixinAnnotationTarget") // Unchanged, is complaining for no reason.
 	@ModifyExpressionValue(
 		method = "*",
 		at = @At(
@@ -118,44 +118,45 @@ public abstract class MixinCommandBlockExecutor implements CommandBlockShim {
 	}
 
 	@Unique
-	private ParseResults<CommandSourceStack> fireblanket$fetchCachedResults(
+	private ParseResults<ParseContext> fireblanket$fetchCachedResults(
 		final Commands self,
-		final CommandSourceStack source,
+		final ParseContext context,
 		final String command
 	) {
-		ParseResults<CommandSourceStack> parseResults = null;
+		ParseResults<ParseContext> parseResults = null;
 
 		if (this.fireblanket$cache$parseResults != null) {
 			parseResults = this.fireblanket$cache$parseResults.get();
 		}
 
 		if (parseResults == null) {
-			return fireblanket$parseCommand(self, source, command);
+			return fireblanket$parseCommand(self, context, command);
 		}
 
 		// The following commented snippet would do it, but upon closer inspection,
 		// it appears that Brigadier just self-mutates and gives a new ParseResult
 		// that is otherwise exactly the same.
 		// CommandManager.withCommandSource(parseResults, $ -> source);
-		parseResults.getContext().withSource(source);
+		parseResults.getContext().withSource(context);
 
 		return parseResults;
 	}
 
 	@Unique
-	private ParseResults<CommandSourceStack> fireblanket$parseCommand(
+	private ParseResults<ParseContext> fireblanket$parseCommand(
 		final Commands self,
-		final CommandSourceStack source,
+		final ParseContext context,
 		final String command
 	) {
 		this.fireblanket$key$command = command;
 		this.fireblanket$cache$command = Commands.trimOptionalPrefix(command);
 
-		final CommandDispatcher<CommandSourceStack> dispatcher = self.getDispatcher();
-		final ParseResults<CommandSourceStack> results = dispatcher.parse(
+		final ParseBox.Result result = self.parseBox().parse(
 			this.fireblanket$cache$command,
-			source
+			context
 		);
+
+		final ParseResults<ParseContext> results = ((ParseBox$ResultAccessor) result).getParseResults();
 
 		this.fireblanket$cache$parseResults = new SoftReference<>(results);
 

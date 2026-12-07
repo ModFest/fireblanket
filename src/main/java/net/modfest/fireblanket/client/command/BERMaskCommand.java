@@ -6,8 +6,8 @@ import com.mojang.brigadier.context.CommandContext;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ResourceOrTagArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -28,10 +28,7 @@ public final class BERMaskCommand {
 		base.then(literal("be")
 			.then(literal("add")
 				.then(argument("type", StringArgumentType.greedyString())
-					.suggests(ResourceOrTagArgument.resourceOrTag(
-						access,
-						Registries.BLOCK_ENTITY_TYPE
-					)::listSuggestions)
+					.suggests(ResourceOrTagArgument.resourceOrTag(Registries.BLOCK_ENTITY_TYPE)::listSuggestions)
 					.executes(client -> {
 						int count = 0;
 						for (final Holder<BlockEntityType<?>> holder : getEntries(client, "type")) {
@@ -58,17 +55,12 @@ public final class BERMaskCommand {
 			)
 			.then(literal("remove")
 				.then(argument("type", StringArgumentType.greedyString())
-					.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-						ClientState.MASKED_BERS,
+					.suggests((ctx, builder) -> ctx.getSource().suggestRegistryElements(
+						ctx,
+						Registries.BLOCK_ENTITY_TYPE,
+						SuggestionContext.ElementSuggestionType.ELEMENTS,
 						builder,
-						value -> String.valueOf(ctx.getSource()
-							.registryAccess()
-							.lookupOrThrow(Registries.BLOCK_ENTITY_TYPE)
-							.getKey(value)),
-						value -> Component.literal(String.valueOf(ctx.getSource()
-							.registryAccess()
-							.lookupOrThrow(Registries.BLOCK_ENTITY_TYPE)
-							.getKey(value)))
+						ClientState.MASKED_BERS::contains
 					))
 					.executes(client -> {
 						int count = 0;
@@ -122,7 +114,7 @@ public final class BERMaskCommand {
 		String name
 	) {
 		return RegistryUtil.getResources(
-			context.getSource().registryAccess(),
+			context.getSource().holderLookups(),
 			Registries.BLOCK_ENTITY_TYPE,
 			StringArgumentType.getString(context, name)
 		);

@@ -7,7 +7,7 @@ accessible class net/minecraft/world/level/chunk/storage/RegionFileVersion$Strea
 
 accessible method net/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket <init> (Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/nbt/CompoundTag;)V
 
-accessible method net/minecraft/commands/CommandSourceStack broadcastToAdmins (Lnet/minecraft/network/chat/Component;)V
+#accessible method net/minecraft/commands/CommandSourceStack broadcastToAdmins (Lnet/minecraft/network/chat/Component;)V
 
 # Thank you Mojang
 accessible class net/minecraft/world/entity/vehicle/minecart/MinecartCommandBlock$MinecartCommandBase

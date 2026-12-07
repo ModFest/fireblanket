@@ -6,7 +6,6 @@ import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
-import net.minecraft.util.Mth;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -37,9 +36,9 @@ public final class RenderRegionRenderer implements DebugRenderer.SimpleDebugRend
 
 			int mix = HashCommon.mix(rr.hashCode()) & 0xFFFFFF;
 
-			r = Mth.clamp(r + (((mix >> 16 & 0xFF) - 128) / 8), 0, 255);
-			g = Mth.clamp(g + (((mix >> 8 & 0xFF) - 128) / 8), 0, 255);
-			b = Mth.clamp(b + (((mix >> 0 & 0xFF) - 128) / 8), 0, 255);
+			r = Math.clamp(r + (((mix >> 16 & 0xFF) - 128) / 8), 0, 255);
+			g = Math.clamp(g + (((mix >> 8 & 0xFF) - 128) / 8), 0, 255);
+			b = Math.clamp(b + (((mix >> 0 & 0xFF) - 128) / 8), 0, 255);
 
 			int argb = 0xFF000000 | (r << 16) | (g << 8) | (b << 0);
 
