@@ -5,8 +5,8 @@ mc = "26.4"
 fl = "0.20.1"
 fapi = "0.169.4+26.4"
 
-nettyIoUring = "4.2.7.Final"
-zstd = "1.5.7-7"
+nettyIoUring = "4.2.22.Final"
+zstd = "1.6.0-2"
 
 sodium = "0.9.4+mc26.4"
 flywheel = "1.0.4-27"
