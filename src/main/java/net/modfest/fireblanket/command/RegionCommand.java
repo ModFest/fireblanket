@@ -135,8 +135,8 @@ public final class RegionCommand {
 					)
 				)
 			)
-			.then(applyBranch(access, true))
-			.then(applyBranch(access, false))
+			.then(applyBranch(true))
+			.then(applyBranch(false))
 			.then(literal("select")
 				.requires(WORLDEDIT)
 				.then(argument("name", StringArgumentType.string())
@@ -319,7 +319,7 @@ public final class RegionCommand {
 			);
 	}
 
-	private static ArgumentBuilder<CommandSourceStack, ?> applyBranch(CommandBuildContext cra, boolean attach) {
+	private static ArgumentBuilder<CommandSourceStack, ?> applyBranch(boolean attach) {
 		return literal(attach ? "attach" : "detach")
 			.then(argument("name", StringArgumentType.string())
 				.suggests(RegionCommand::suggestRegionNames)

@@ -1,14 +1,14 @@
 [versions]
-loom = "1.19.+"
+loom = "1.20+"
 
-mc = "26.4-rc-2"
-fl = "0.19.3"
-fapi = "0.167.1+26.4"
+mc = "26.4"
+fl = "0.20.1"
+fapi = "0.169.4+26.4"
 
 nettyIoUring = "4.2.7.Final"
 zstd = "1.5.7-7"
 
-sodium = "mc26.3-0.9.3-alpha.1-fabric"
+sodium = "0.9.4+mc26.4"
 flywheel = "1.0.4-27"
 vanillin = "1.1.3-27"
 worldeditCore = "7.4.6-SNAPSHOT"
@@ -28,7 +28,7 @@ nettyIoUringClasses = { group = "io.netty", name = "netty-transport-classes-io_u
 nettyIoUringNative = { group = "io.netty", name = "netty-transport-native-io_uring", version.ref = "nettyIoUring" }
 zstd = { group = "com.github.luben", name = "zstd-jni", version.ref = "zstd" }
 
-sodium = { group = "maven.modrinth", name = "sodium", version.ref = "sodium" }
+sodium = { group = "net.caffeinemc", name = "sodium-fabric", version.ref = "sodium" }
 flywheel = { group = "dev.engine-room.flywheel", name = "flywheel-fabric-1.21.1", version.ref = "flywheel" }
 vanillin = { group = "dev.engine-room.vanillin", name = "vanillin-fabric-1.21.1", version.ref = "vanillin" }
 worldeditCore = { group = "com.sk89q.worldedit", name = "worldedit-core", version.ref = "worldeditCore" }
