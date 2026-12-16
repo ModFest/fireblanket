@@ -2,10 +2,10 @@ package net.modfest.fireblanket.mixin.command;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.authlib.GameProfile;
-import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.ParseBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.modfest.fireblanket.FireblanketConstants;
@@ -40,7 +40,7 @@ public class MixinCommandManager {
 	 * @author Luna (Awakened-Redstone)
 	 */
 	@Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/commands/Commands;executeCommandInContext(Lnet/minecraft/commands/CommandSourceStack;Ljava/util/function/Consumer;)V", shift = At.Shift.BEFORE), method = "performCommand")
-	private void logPlayerCommands(ParseResults<CommandSourceStack> parseResults, String command, CallbackInfo ci) {
+	private static void logPlayerCommands(CommandSourceStack executionContext, ParseBox.Result command, String commandString, CallbackInfo ci) {
 		if (!FireblanketConfig.get(ConfigSpecs.LOG_PLAYER_COMMANDS)) return;
 
 		CommandContextBuilder<CommandSourceStack> context = parseResults.getContext();
@@ -57,13 +57,13 @@ public class MixinCommandManager {
 		CommandUtils.sendToTeam(source, message);
 
 		OffthreadFileWriter.write(
-			toLog(source, command),
+			toLog(source, commandString),
 			FireblanketConstants.COMMAND_LOGS_FILE
 		);
 	}
 
 	@Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/commands/CommandSourceStack;sendFailure(Lnet/minecraft/network/chat/Component;)V", ordinal = 0), method = "performCommand")
-	private void logCommandErrors(ParseResults<CommandSourceStack> parseResults, String command, CallbackInfo ci, @Local Exception exception) {
+	private static void logCommandErrors(CommandSourceStack executionContext, ParseBox.Result command, String commandString, CallbackInfo ci, @Local Exception exception) {
 		if (FireblanketConfig.get(ConfigSpecs.LOG_COMMAND_ERRORS)) {
 			LOGGER.error("'/{}' threw an exception", command, exception);
 		}

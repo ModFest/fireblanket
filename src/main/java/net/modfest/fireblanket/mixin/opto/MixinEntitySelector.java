@@ -7,6 +7,7 @@ import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -28,9 +29,6 @@ import java.util.function.Predicate;
 
 @Mixin(EntitySelector.class)
 public abstract class MixinEntitySelector {
-	@Shadow
-	protected abstract void checkPermissions(CommandSourceStack source) throws CommandSyntaxException;
-
 	@Shadow
 	@Final
 	private @Nullable String playerName;
@@ -74,6 +72,9 @@ public abstract class MixinEntitySelector {
 	@Shadow
 	@Final
 	private List<Predicate<Entity>> contextFreePredicates;
+
+	@Shadow
+	protected abstract void checkPermissions(PermissionSetSupplier sender) throws CommandSyntaxException;
 
 	/**
 	 * @author Jasmine

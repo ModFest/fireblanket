@@ -10,13 +10,13 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(SpyglassItem.class)
 public class MixinSpyglassItem {
-	@Redirect(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;playSound(Lnet/minecraft/sounds/SoundEvent;FF)V"))
-	private void fireblanket$dontPlaySoundStart(Player instance, SoundEvent sound, float volume, float pitch) {
+	@Redirect(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;playSound(Lnet/minecraft/sounds/SoundEvent;)V"))
+	private void fireblanket$dontPlaySoundStart(Player instance, SoundEvent soundEvent) {
 
 	}
 
-	@Redirect(method = "stopUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;playSound(Lnet/minecraft/sounds/SoundEvent;FF)V"))
-	private void fireblanket$dontPlaySoundStop(LivingEntity instance, SoundEvent soundEvent, float volume, float pitch) {
+	@Redirect(method = "stopUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;playSound(Lnet/minecraft/sounds/SoundEvent;)V"))
+	private void fireblanket$dontPlaySoundStop(LivingEntity instance, SoundEvent soundEvent) {
 
 	}
 }

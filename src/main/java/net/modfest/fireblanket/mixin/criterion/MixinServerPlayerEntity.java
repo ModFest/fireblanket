@@ -5,6 +5,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 
+import java.util.function.BooleanSupplier;
+
 @Mixin(ServerPlayer.class)
 public class MixinServerPlayerEntity {
 	/**
@@ -13,6 +15,6 @@ public class MixinServerPlayerEntity {
 	 * @reason It's not worth it to call the criterion.
 	 */
 	@Overwrite
-	public void onInsideBlock(BlockState state) {
+	public void onInsideBlock(final BlockState state, final BooleanSupplier centerInsideBlock) {
 	}
 }
