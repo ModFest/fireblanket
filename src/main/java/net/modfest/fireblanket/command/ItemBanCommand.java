@@ -2,10 +2,12 @@ package net.modfest.fireblanket.command;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -17,6 +19,15 @@ import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 public final class ItemBanCommand {
+	public static final SuggestionProvider<CommandSourceStack> SUGGESTIONS_BANNED_ITEMS = SuggestionProviders.serverOnly(((server, _, builder) -> {
+		return SuggestionContext.suggest(
+			EffectiveConfig.BANNED_ITEMS_RAW,
+			builder,
+			Identifier::toString,
+			id -> Component.literal(id.toString())
+		);
+	}));
+
 	public static void init(LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext access) {
 		base.then(literal("itemban")
 			.requires(source -> LEVEL_OWNERS.check(source.permissions()) || Roles.isOrganizer(source.getPlayer()))
@@ -29,12 +40,7 @@ public final class ItemBanCommand {
 			.then(literal("remove")
 				.then(
 					argument("value", StringArgumentType.greedyString())
-						.suggests((ctx, builder) -> SuggestionContext.suggest(
-							EffectiveConfig.BANNED_ITEMS_RAW,
-							builder,
-							Identifier::toString,
-							id -> Component.literal(id.toString())
-						))
+						.suggests(SUGGESTIONS_BANNED_ITEMS)
 						.executes(s -> execRemove(s.getSource(), StringArgumentType.getString(s, "value")))
 				)
 			)

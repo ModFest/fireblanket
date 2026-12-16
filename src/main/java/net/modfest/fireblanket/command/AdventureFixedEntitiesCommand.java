@@ -2,12 +2,14 @@ package net.modfest.fireblanket.command;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.corecraft.commands.suggestions.SuggestionProviders;
+import net.mine.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.modfest.fireblanket.compat.roles.Roles;
@@ -18,6 +20,15 @@ import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 public final class AdventureFixedEntitiesCommand {
+	public static final SuggestionProvider<CommandSourceStack> SUGGESTIONS_ADVENTURE_FIXED_ENTITIES = SuggestionProviders.serverOnly(((server, _, builder) -> {
+		return SuggestionContext.suggest(
+			EffectiveConfig.ADVENTURE_FIXED_ENTITIES_RAW,
+			builder,
+			Identifier::toString,
+			id -> Component.literal(id.toString())
+		);
+	}));
+
 	public static void init(LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext access) {
 		base.then(literal("adventurefixedentities")
 			.requires(source -> LEVEL_OWNERS.check(source.permissions()) || Roles.isOrganizer(source.getPlayer()))
@@ -30,12 +41,7 @@ public final class AdventureFixedEntitiesCommand {
 			.then(literal("remove")
 				.then(
 					argument("value", StringArgumentType.greedyString())
-						.suggests((ctx, builder) -> SuggestionContext.suggest(
-							EffectiveConfig.ADVENTURE_FIXED_ENTITIES_RAW,
-							builder,
-							Identifier::toString,
-							id -> Component.literal(id.toString())
-						))
+						.suggests(SUGGESTIONS_ADVENTURE_FIXED_ENTITIES)
 						.executes(s -> execRemove(s.getSource(), StringArgumentType.getString(s, "value")))
 				)
 			)
