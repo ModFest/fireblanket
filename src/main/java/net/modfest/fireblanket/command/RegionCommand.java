@@ -2,29 +2,32 @@ package net.modfest.fireblanket.command;
 
 import com.google.common.collect.Iterables;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongIterators;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
@@ -38,10 +41,11 @@ import net.modfest.fireblanket.world.render_regions.RenderRegion.Mode;
 import net.modfest.fireblanket.world.render_regions.RenderRegions;
 import net.modfest.fireblanket.world.render_regions.RenderRegionsState;
 
+import java.util.Collection;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
@@ -50,27 +54,34 @@ import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 public final class RegionCommand {
-	private static final Predicate<CommandSourceStack> WORLDEDIT = _ -> FabricLoader.getInstance()
-		.isModLoaded("worldedit");
+	private static final Predicate<CommandSourceStack> WORLDEDIT = CommandUtils.requireMod("worldedit");
+	public static final SuggestionProvider<CommandSourceStack> SUGGESTIONS_REGION_NAMES = SuggestionProviders.serverOnly((_, ctx, builder) -> {
+		for (String name : getRegionSuggestions(ctx)) {
+			if (name.startsWith(builder.getRemaining())) {
+				builder.suggest(name);
+			}
+		}
+		return builder.buildFuture();
+	});
 
 	public static void init(LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext access) {
 		base.then(literal("region")
-			.requires(ctx -> LEVEL_OWNERS.check(ctx.permissions()))
+			.requires(Commands.hasPermission(LEVEL_OWNERS))
 			.then(literal("add")
-				.then(argument("name", StringArgumentType.string())
+				.then(argument("name", StringArgument.string())
 					.then(addBranch("deny", Mode.DENY))
 					.then(addBranch("exclusive", Mode.EXCLUSIVE))
 					.then(addBranch("allow", Mode.ALLOW))
 				)
 			)
 			.then(literal("redefine")
-				.then(argument("name", StringArgumentType.string())
-					.suggests(RegionCommand::suggestRegionNames)
+				.then(argument("name", StringArgument.string())
+					.suggests(SUGGESTIONS_REGION_NAMES)
 					.then(literal("from")
 						.then(literal("worldedit")
 							.requires(WORLDEDIT)
 							.executes(ctx -> {
-								String name = StringArgumentType.getString(ctx, "name");
+								String name = StringArgument.getString(ctx, "name");
 								BoundingBox box = WorldEditCompat.getSelection(ctx);
 								RenderRegion ol = getRegion(ctx);
 								RenderRegions regions = getRegions(ctx);
@@ -86,7 +97,7 @@ public final class RegionCommand {
 					.then(argument("corner1", BlockPosArgument.blockPos())
 						.then(argument("corner2", BlockPosArgument.blockPos())
 							.executes(ctx -> {
-								String name = StringArgumentType.getString(ctx, "name");
+								String name = StringArgument.getString(ctx, "name");
 								BlockPos min = BlockPosArgument.getBlockPos(ctx, "corner1");
 								BlockPos max = BlockPosArgument.getBlockPos(ctx, "corner2");
 								RenderRegion ol = getRegion(ctx);
@@ -103,17 +114,17 @@ public final class RegionCommand {
 				)
 			)
 			.then(literal("meta")
-				.then(argument("name", StringArgumentType.word())
-					.suggests(RegionCommand::suggestRegionNames)
+				.then(argument("name", StringArgument.word())
+					.suggests(SUGGESTIONS_REGION_NAMES)
 					.then(literal("entityType")
 						.then(literal("bounded")
-							.then(argument("value", BoolArgumentType.bool())
+							.then(argument("value", BooleanArgument.bool())
 								.executes(passThroughBoolean(RenderRegions::setEntityTypeBoxBounded))
 							)
 							.executes(printBoolean("EntityBounded", RenderRegions::getEntityTypeBoxBounded))
 						)
 						.then(literal("inverted")
-							.then(argument("value", BoolArgumentType.bool())
+							.then(argument("value", BooleanArgument.bool())
 								.executes(passThroughBoolean(RenderRegions::setEntityTypeAttachmentsInverted))
 							)
 							.executes(printBoolean("EntityInverted", RenderRegions::getEntityTypeAttachmentsInverted))
@@ -121,13 +132,13 @@ public final class RegionCommand {
 					)
 					.then(literal("beType")
 						.then(literal("bounded")
-							.then(argument("value", BoolArgumentType.bool())
+							.then(argument("value", BooleanArgument.bool())
 								.executes(passThroughBoolean(RenderRegions::setBeTypeBoxBounded))
 							)
 							.executes(printBoolean("BeBounded", RenderRegions::getBeTypeBoxBounded))
 						)
 						.then(literal("inverted")
-							.then(argument("value", BoolArgumentType.bool())
+							.then(argument("value", BooleanArgument.bool())
 								.executes(passThroughBoolean(RenderRegions::setBeTypeAttachmentsInverted))
 							)
 							.executes(printBoolean("BeInverted", RenderRegions::getBeTypeAttachmentsInverted))
@@ -139,8 +150,8 @@ public final class RegionCommand {
 			.then(applyBranch(false))
 			.then(literal("select")
 				.requires(WORLDEDIT)
-				.then(argument("name", StringArgumentType.string())
-					.suggests(RegionCommand::suggestRegionNames)
+				.then(argument("name", StringArgument.string())
+					.suggests(SUGGESTIONS_REGION_NAMES)
 					.executes(ctx -> {
 						RenderRegion r = getRegion(ctx);
 						WorldEditCompat.setSelection(ctx, new BoundingBox(r.minX(), r.minY(), r.minZ(), r.maxX(), r.maxY(), r.maxZ()));
@@ -161,13 +172,13 @@ public final class RegionCommand {
 						return count;
 					})
 				)
-				.then(argument("name", StringArgumentType.string())
-					.suggests(RegionCommand::suggestRegionNames)
+				.then(argument("name", StringArgument.string())
+					.suggests(SUGGESTIONS_REGION_NAMES)
 					.executes(ctx -> {
 						RenderRegion r = getRegion(ctx);
 						RenderRegions regions = getRegions(ctx);
 						regions.remove(r);
-						ctx.getSource().sendSuccess(() -> Component.literal("Destroyed region " + StringArgumentType.getString(ctx, "name")), true);
+						ctx.getSource().sendSuccess(() -> Component.literal("Destroyed region " + StringArgument.getString(ctx, "name")), true);
 						return 1;
 					})
 				)
@@ -200,13 +211,13 @@ public final class RegionCommand {
 				})
 			)
 			.then(literal("query")
-				.then(argument("name", StringArgumentType.string())
-					.suggests(RegionCommand::suggestRegionNames)
+				.then(argument("name", StringArgument.string())
+					.suggests(SUGGESTIONS_REGION_NAMES)
 					.executes(ctx -> {
 						RenderRegion r = getRegion(ctx);
 						RenderRegions regions = getRegions(ctx);
 						String mn = r.mode().name();
-						ctx.getSource().sendSystemMessage(Component.literal(mn.charAt(0) + mn.toLowerCase(Locale.ROOT).substring(1) + " region " + StringArgumentType.getString(ctx, "name")));
+						ctx.getSource().sendSystemMessage(Component.literal(mn.charAt(0) + mn.toLowerCase(Locale.ROOT).substring(1) + " region " + StringArgument.getString(ctx, "name")));
 						ctx.getSource().sendSystemMessage(Component.literal(r.minX() + ", " + r.minY() + ", " + r.minZ() + " → " + r.maxX() + ", " + r.maxY() + ", " + r.maxZ()));
 						var ea = regions.getEntityAttachments(r);
 						if (!ea.isEmpty()) {
@@ -260,18 +271,18 @@ public final class RegionCommand {
 				)
 			)
 			.then(literal("resync")
-				.requires(CommandSourceStack::isPlayer)
+				.requires(CommandUtils.requirePlayer())
 				.executes(ctx -> {
 					Fireblanket.fullRegionSync(ctx.getSource().getLevel(), ctx.getSource().getPlayerOrException().connection::send);
 					return 1;
 				})
 			)
 			.then(literal("ignore")
-				.requires(CommandSourceStack::isPlayer)
-				.then(argument("name", StringArgumentType.string())
-					.suggests(RegionCommand::suggestRegionNames)
+				.requires(CommandUtils.requirePlayer())
+				.then(argument("name", StringArgument.string())
+					.suggests(SUGGESTIONS_REGION_NAMES)
 					.executes(ctx -> {
-						var req = new RegionSyncRequest.DestroyRegion(StringArgumentType.getString(ctx, "name"));
+						var req = new RegionSyncRequest.DestroyRegion(StringArgument.getString(ctx, "name"));
 						ServerPlayNetworking.send(ctx.getSource().getPlayer(), req);
 						return 1;
 					})
@@ -297,8 +308,8 @@ public final class RegionCommand {
 					})
 				)
 				.then(literal("region")
-					.then(argument("src-name", StringArgumentType.string())
-						.suggests(RegionCommand::suggestRegionNames)
+					.then(argument("src-name", StringArgument.string())
+						.suggests(SUGGESTIONS_REGION_NAMES)
 						.executes(ctx -> {
 							RenderRegion src = getRegion(ctx, "src-name");
 							RenderRegion rr = new RenderRegion(src.minX(), src.minY(), src.minZ(), src.maxX(), src.maxY(), src.maxZ(), mode);
@@ -321,15 +332,15 @@ public final class RegionCommand {
 
 	private static ArgumentBuilder<CommandSourceStack, ?> applyBranch(boolean attach) {
 		return literal(attach ? "attach" : "detach")
-			.then(argument("name", StringArgumentType.string())
-				.suggests(RegionCommand::suggestRegionNames)
+			.then(argument("name", StringArgument.string())
+				.suggests(SUGGESTIONS_REGION_NAMES)
 				.then(literal("everything")
 					.then(literal("from")
 						.then(literal("region")
-							.then(argument("src-name", StringArgumentType.string())
-								.suggests(RegionCommand::suggestRegionNames)
+							.then(argument("src-name", StringArgument.string())
+								.suggests(SUGGESTIONS_REGION_NAMES)
 								.executes(ctx -> {
-									String name = StringArgumentType.getString(ctx, "name");
+									String name = StringArgument.getString(ctx, "name");
 									RenderRegions rr = getRegions(ctx);
 									RenderRegion r1 = getRegion(ctx);
 									RenderRegion r2 = getRegion(ctx, "src-name");
@@ -367,15 +378,15 @@ public final class RegionCommand {
 						RenderRegion r = getRegion(ctx);
 						RenderRegions regions = getRegions(ctx);
 						int count = regions.detachAll(r);
-						ctx.getSource().sendSuccess(() -> Component.literal("Detached " + count + " object" + (count == 1 ? "" : "s") + " from region " + StringArgumentType.getString(ctx, "name")), true);
+						ctx.getSource().sendSuccess(() -> Component.literal("Detached " + count + " object" + (count == 1 ? "" : "s") + " from region " + StringArgument.getString(ctx, "name")), true);
 						return count;
 					})
 				)
 				.then(literal("entities")
 					.then(literal("in")
 						.then(literal("region")
-							.then(argument("src-name", StringArgumentType.string())
-								.suggests(RegionCommand::suggestRegionNames)
+							.then(argument("src-name", StringArgument.string())
+								.suggests(SUGGESTIONS_REGION_NAMES)
 								.executes(ctx -> {
 									return applyEntitiesToRegion(ctx, r -> ctx.getSource().getLevel().getEntities(null, getRegion(ctx, "src-name").toBox()), attach);
 								})
@@ -393,8 +404,8 @@ public final class RegionCommand {
 					)
 					.then(literal("from")
 						.then(literal("region")
-							.then(argument("src-name", StringArgumentType.string())
-								.suggests(RegionCommand::suggestRegionNames)
+							.then(argument("src-name", StringArgument.string())
+								.suggests(SUGGESTIONS_REGION_NAMES)
 								.executes(ctx -> {
 									return applyEntitiesToRegion(ctx, r -> ctx.getSource().getLevel().getEntities(null, getRegion(ctx, "src-name").toBox()), attach);
 								})
@@ -418,7 +429,7 @@ public final class RegionCommand {
 							} else {
 								regions.detachBlock(r, pos.asLong());
 							}
-							ctx.getSource().sendSuccess(() -> Component.literal("Attached block at " + pos.toShortString() + " to region " + StringArgumentType.getString(ctx, "name")), true);
+							ctx.getSource().sendSuccess(() -> Component.literal("Attached block at " + pos.toShortString() + " to region " + StringArgument.getString(ctx, "name")), true);
 							return 1;
 						})
 					)
@@ -477,7 +488,7 @@ public final class RegionCommand {
 							} else {
 								regions.detachBlockEntityType(r, id);
 							}
-							ctx.getSource().sendSuccess(() -> Component.literal("Attached block entity type " + id + " to region " + StringArgumentType.getString(ctx, "name")), true);
+							ctx.getSource().sendSuccess(() -> Component.literal("Attached block entity type " + id + " to region " + StringArgument.getString(ctx, "name")), true);
 							return 1;
 						})
 					)
@@ -493,7 +504,7 @@ public final class RegionCommand {
 							} else {
 								regions.detachEntityType(r, id);
 							}
-							ctx.getSource().sendSuccess(() -> Component.literal("Attached entity type " + id + " to region " + StringArgumentType.getString(ctx, "name")), true);
+							ctx.getSource().sendSuccess(() -> Component.literal("Attached entity type " + id + " to region " + StringArgument.getString(ctx, "name")), true);
 							return 1;
 						})
 					)
@@ -542,13 +553,13 @@ public final class RegionCommand {
 			if (count == 0) {
 				throw CommandUtils.GENERIC_EXCEPTION.create(Component.literal("None of the blocks matched the filter"));
 			} else {
-				ctx.getSource().sendSuccess(() -> Component.literal("Attached " + fcount + " block" + (fcount == 1 ? "" : "s") + " to region " + StringArgumentType.getString(ctx, "name")), true);
+				ctx.getSource().sendSuccess(() -> Component.literal("Attached " + fcount + " block" + (fcount == 1 ? "" : "s") + " to region " + StringArgument.getString(ctx, "name")), true);
 			}
 		} else {
 			if (count == 0) {
 				throw CommandUtils.GENERIC_EXCEPTION.create(Component.literal("None of those blocks are attached to the region"));
 			} else {
-				ctx.getSource().sendSuccess(() -> Component.literal("Detached " + fcount + " block" + (fcount == 1 ? "" : "s") + " from region " + StringArgumentType.getString(ctx, "name")), true);
+				ctx.getSource().sendSuccess(() -> Component.literal("Detached " + fcount + " block" + (fcount == 1 ? "" : "s") + " from region " + StringArgument.getString(ctx, "name")), true);
 			}
 		}
 		return count;
@@ -574,7 +585,7 @@ public final class RegionCommand {
 		}
 		final int fcount = count;
 		if (attach) {
-			ctx.getSource().sendSuccess(() -> Component.literal("Attached " + fcount + " entit" + (fcount == 1 ? "y" : "ies") + " to region " + StringArgumentType.getString(ctx, "name")), true);
+			ctx.getSource().sendSuccess(() -> Component.literal("Attached " + fcount + " entit" + (fcount == 1 ? "y" : "ies") + " to region " + StringArgument.getString(ctx, "name")), true);
 		} else {
 			if (count == 0) {
 				if (anything) {
@@ -583,10 +594,15 @@ public final class RegionCommand {
 					throw CommandUtils.GENERIC_EXCEPTION.create(Component.literal("No entities were specified"));
 				}
 			} else {
-				ctx.getSource().sendSuccess(() -> Component.literal("Detached " + fcount + " entit" + (fcount == 1 ? "y" : "ies") + " from region " + StringArgumentType.getString(ctx, "name")), true);
+				ctx.getSource().sendSuccess(() -> Component.literal("Detached " + fcount + " entit" + (fcount == 1 ? "y" : "ies") + " from region " + StringArgument.getString(ctx, "name")), true);
 			}
 		}
 		return count;
+	}
+
+	public static <T extends SuggestionContext> Collection<String> getRegionSuggestions(CommandContext<T> ctx) {
+		if (!(ctx.getSource().level() instanceof ServerLevel level)) return List.of();
+		return RenderRegionsState.get(level).getRegions().getRegionsByName().keySet();
 	}
 
 	public static RenderRegions getRegions(CommandContext<CommandSourceStack> ctx) {
@@ -598,24 +614,15 @@ public final class RegionCommand {
 	}
 
 	private static RenderRegion getRegion(CommandContext<CommandSourceStack> ctx, String tgt) throws CommandSyntaxException {
-		String name = StringArgumentType.getString(ctx, tgt);
+		String name = StringArgument.getString(ctx, tgt);
 		RenderRegion r = getRegions(ctx).getByName(name);
 		if (r == null)
 			throw CommandUtils.GENERIC_EXCEPTION.create(Component.literal("No render region with name \"" + name + "\" exists"));
 		return r;
 	}
 
-	private static CompletableFuture<Suggestions> suggestRegionNames(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
-		for (String name : getRegions(ctx).getRegionsByName().keySet()) {
-			if (name.startsWith(builder.getRemaining())) {
-				builder.suggest(name);
-			}
-		}
-		return builder.buildFuture();
-	}
-
 	public static int addRegion(CommandContext<CommandSourceStack> ctx, RenderRegion rr) throws CommandSyntaxException {
-		String name = StringArgumentType.getString(ctx, "name");
+		String name = StringArgument.getString(ctx, "name");
 		RenderRegions regions = RegionCommand.getRegions(ctx);
 		if (regions.getByName(name) != null) {
 			throw CommandUtils.GENERIC_EXCEPTION.create(Component.literal("A region with that name already exists"));
@@ -632,7 +639,7 @@ public final class RegionCommand {
 		return ctx -> {
 			RenderRegion r = getRegion(ctx);
 			RenderRegions regions = getRegions(ctx);
-			boolean value = BoolArgumentType.getBool(ctx, "value");
+			boolean value = BooleanArgument.getBool(ctx, "value");
 
 			triConsumer.consume(regions, r, value);
 			return 1;

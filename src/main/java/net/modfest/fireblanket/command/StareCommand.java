@@ -17,7 +17,7 @@ import static net.minecraft.commands.Commands.literal;
 public final class StareCommand {
 	public static void init(LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext access) {
 		base.then(literal("whoareyou")
-			.requires(source -> LEVEL_OWNERS.check(source.permissions()) || Roles.isOrganizer(source.getPlayer()))
+			.requires(CommandUtils.permissionOrRole(LEVEL_OWNERS, Roles::isOrganizer))
 			.then(argument("targets", EntityArgument.entities())
 				.executes(ctx -> {
 					for (Entity t : EntityArgument.getEntities(ctx, "targets")) {
@@ -29,7 +29,7 @@ public final class StareCommand {
 
 		// Harmless debug command. May come in handy for someone, someday.
 		base.then(literal("whoami")
-			.requires(source -> LEVEL_GAMEMASTERS.check(source.permissions()) || Roles.isOrganizer(source.getPlayer()))
+			.requires(CommandUtils.permissionOrRole(LEVEL_GAMEMASTERS, Roles::isOrganizer))
 			.executes(ctx -> {
 				final CommandSourceStack source = ctx.getSource();
 				source.sendSuccess(() -> TextUtil.ofRunner(source), false);

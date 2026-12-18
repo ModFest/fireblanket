@@ -1,10 +1,10 @@
 package net.modfest.fireblanket.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -44,12 +44,12 @@ public final class CmdFindReplaceCommand {
 	public static void init(LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext access) {
 		base.then(literal("commandblock")
 			.then(literal("sed")
-				.requires(source -> LEVEL_OWNERS.check(source.permissions()) && Roles.isNetadmin(source.getPlayer()))
-				.then(argument("regex", StringArgumentType.string())
-					.then(argument("replacement", StringArgumentType.string())
+				.requires(CommandUtils.permissionOrRole(LEVEL_OWNERS, Roles::isNetadmin))
+				.then(argument("regex", StringArgument.string())
+					.then(argument("replacement", StringArgument.string())
 						.executes(ctx -> {
-							Pattern p = Pattern.compile(StringArgumentType.getString(ctx, "regex"));
-							String replacement = StringArgumentType.getString(ctx, "replacement");
+							Pattern p = Pattern.compile(StringArgument.getString(ctx, "regex"));
+							String replacement = StringArgument.getString(ctx, "replacement");
 
 							StringBuilder sb = new StringBuilder();
 
@@ -86,10 +86,10 @@ public final class CmdFindReplaceCommand {
 		// grep just needs org, not netadmin
 		base.then(literal("commandblock")
 			.then(literal("grep")
-				.requires(source -> LEVEL_OWNERS.check(source.permissions()) && Roles.isOrganizer(source.getPlayer()))
-				.then(argument("regex", StringArgumentType.string())
+				.requires(CommandUtils.permissionOrRole(LEVEL_OWNERS, Roles::isOrganizer))
+				.then(argument("regex", StringArgument.string())
 					.executes(ctx -> {
-						Pattern p = Pattern.compile(StringArgumentType.getString(ctx, "regex"));
+						Pattern p = Pattern.compile(StringArgument.getString(ctx, "regex"));
 
 						final MinecraftServer server = ctx.getSource().getServer();
 

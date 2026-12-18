@@ -1,11 +1,11 @@
 package net.modfest.fireblanket.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.registries.Registries;
@@ -30,18 +30,18 @@ public final class ItemBanCommand {
 
 	public static void init(LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext access) {
 		base.then(literal("itemban")
-			.requires(source -> LEVEL_OWNERS.check(source.permissions()) || Roles.isOrganizer(source.getPlayer()))
+			.requires(CommandUtils.permissionOrRole(LEVEL_OWNERS, Roles::isOrganizer))
 			.then(literal("list").executes(s -> execList(s.getSource())))
 			.then(literal("add")
-				.then(argument("value", StringArgumentType.greedyString())
+				.then(argument("value", StringArgument.greedyString())
 					// Delegate suggestions to the registry argument type
-					.suggests(ResourceArgument.resource(Registries.ITEM)::listSuggestions)
-					.executes(s -> execAdd(s.getSource(), StringArgumentType.getString(s, "value")))))
+					.suggests(CommandUtils.suggestRegistry(ResourceArgument.resource(Registries.ITEM)))
+					.executes(s -> execAdd(s.getSource(), StringArgument.getString(s, "value")))))
 			.then(literal("remove")
 				.then(
-					argument("value", StringArgumentType.greedyString())
+					argument("value", StringArgument.greedyString())
 						.suggests(SUGGESTIONS_BANNED_ITEMS)
-						.executes(s -> execRemove(s.getSource(), StringArgumentType.getString(s, "value")))
+						.executes(s -> execRemove(s.getSource(), StringArgument.getString(s, "value")))
 				)
 			)
 		);

@@ -8,6 +8,7 @@ fapi = "0.169.4+26.4"
 nettyIoUring = "4.2.22.Final"
 zstd = "1.6.0-2"
 
+playerRoles = "1.12.0"
 sodium = "0.9.4+mc26.4"
 flywheel = "1.0.4-27"
 vanillin = "1.1.3-27"
@@ -28,6 +29,7 @@ nettyIoUringClasses = { group = "io.netty", name = "netty-transport-classes-io_u
 nettyIoUringNative = { group = "io.netty", name = "netty-transport-native-io_uring", version.ref = "nettyIoUring" }
 zstd = { group = "com.github.luben", name = "zstd-jni", version.ref = "zstd" }
 
+playerRoles = { group = "dev.gegy", name = "player-roles-api", version.ref = "playerRoles" }
 sodium = { group = "net.caffeinemc", name = "sodium-fabric", version.ref = "sodium" }
 flywheel = { group = "dev.engine-room.flywheel", name = "flywheel-fabric-1.21.1", version.ref = "flywheel" }
 vanillin = { group = "dev.engine-room.vanillin", name = "vanillin-fabric-1.21.1", version.ref = "vanillin" }
@@ -50,7 +52,7 @@ emergency-incompatible = []
 # Active permanent dependencies.
 # Dependencies that haven't updated, but has moved past intermediary should be moved to stale.
 regular-active = ['sodium']
-regular-stale = ['glowcase']
+regular-stale = ['playerRoles', 'glowcase'] # Player Roles is in stale as it's just compileOnly
 regular-incompatible = ['flywheel', 'vanillin']
 
 # WorldEdit.

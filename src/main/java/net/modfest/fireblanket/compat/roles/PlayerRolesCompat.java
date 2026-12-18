@@ -1,6 +1,7 @@
 package net.modfest.fireblanket.compat.roles;
 
 import dev.gegy.roles.api.PlayerRolesApi;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.entity.player.Player;
 

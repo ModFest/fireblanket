@@ -1,23 +1,38 @@
 package net.modfest.fireblanket.command;
 
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.logging.LogUtils;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+import net.fabricmc.fabric.impl.permission.FabricPermissionCommandCheck;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BaseCommandBlock;
 import net.modfest.fireblanket.compat.roles.Roles;
 import net.modfest.fireblanket.mixin.accessor.ServerCommandSourceAccessor;
 import net.modfest.fireblanket.mixinsupport.CommandBE;
 import net.modfest.fireblanket.util.ReflectionUtil;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
+
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 public final class CommandUtils {
 	private static final Logger logger = LogUtils.getLogger();
@@ -170,5 +185,42 @@ public final class CommandUtils {
 		if (output != server) {
 			server.sendSystemMessage(text);
 		}
+	}
+
+	// TODO: maybe make this use a serializable provider instead of asking the server for listing registries
+	static SuggestionProvider<CommandSourceStack> suggestRegistry(ArgumentType<Holder.Reference<?>> argument) {
+		return SuggestionProviders.serverOnly((server, context, builder) -> argument.listSuggestions(context, builder));
+	}
+
+	static <S extends PermissionSetSupplier> Predicate<S> permissionOrRole(PermissionCheck permission, Function<Player, Boolean> roleCheck) {
+		//noinspection UnstableApiUsage
+		return new FabricPermissionCommandCheck<>(owner -> {
+			// Should never be false, but just to be safe
+			if (!(owner instanceof PermissionSetSupplier permissionSupplier)) return false;
+			return permission.check(permissionSupplier.permissions()) || roleCheck.apply(getPlayer(owner.getPermissionContext()));
+		}, source -> {
+			// Should never be false, but just to be safe
+			if (!(source instanceof PermissionSetSupplier permissionSupplier)) return false;
+			return permission.check(permissionSupplier.permissions());
+		});
+	}
+
+	static <S> Predicate<S> requireMod(String modId) {
+		// This is weird, but I can only use FabricPermissionCommandCheck or PermissionProviderCheck for command requirements for some reason,
+		// so I'm just using FabricPermissionCommandCheck since it takes lambdas
+		//noinspection UnstableApiUsage
+		return new FabricPermissionCommandCheck<>(
+			_ -> FabricLoader.getInstance().isModLoaded(modId),
+			_ -> FabricLoader.getInstance().isModLoaded(modId)
+		);
+	}
+
+	static <S extends PermissionContextOwner> Predicate<S> requirePlayer() {
+		return PermissionPredicates.custom(context -> getPlayer(context) != null, false);
+	}
+
+	private static @Nullable Player getPlayer(PermissionContext context) {
+		CommandSourceStack source = context.get(PermissionContext.COMMAND_SOURCE_STACK);
+		return source != null ? source.getPlayer() : null;
 	}
 }

@@ -25,7 +25,7 @@ import static net.minecraft.commands.Commands.literal;
 public final class DumpCommand {
 	public static void init(LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext access) {
 		base.then(literal("dump")
-			.requires(source -> LEVEL_OWNERS.check(source.permissions()) || Roles.isOrganizer(source.getPlayer()))
+			.requires(CommandUtils.permissionOrRole(LEVEL_OWNERS, Roles::isOrganizer))
 			.then(literal("command-blocks")
 				.executes(ctx -> {
 					final MinecraftServer server = ctx.getSource().getServer();
