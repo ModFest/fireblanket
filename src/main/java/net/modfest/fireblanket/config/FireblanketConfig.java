@@ -1,6 +1,8 @@
 package net.modfest.fireblanket.config;
 
 import net.fabricmc.loader.api.FabricLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,6 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class FireblanketConfig {
+	public static final Logger LOGGER = LoggerFactory.getLogger(FireblanketConfig.class);
 	private static final Map<ConfigSpec<?>, Object> map = new HashMap<>();
 
 	public static <T> T get(ConfigSpec<T> spec) {
@@ -97,6 +100,6 @@ public class FireblanketConfig {
 			}
 		}
 
-		System.out.println("Didn't find values for these config values, using default: " + specs);
+		LOGGER.warn("Didn't find values for these config values, using default: {}", specs);
 	}
 }
