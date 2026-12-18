@@ -23,7 +23,7 @@ public class MixinSelectionScreen {
 	private static boolean redirectPermissionCheck(
 		PermissionCheck ignoredCheck,
 		PermissionSet ignoredSet,
-		@Local(argsOnly = true, name = "minecraft") Minecraft minecraft
+		@Local(argsOnly = true) Minecraft minecraft
 	) {
 		return CanSwitchGameMode.canSwitchGameMode(minecraft.player);
 	}
