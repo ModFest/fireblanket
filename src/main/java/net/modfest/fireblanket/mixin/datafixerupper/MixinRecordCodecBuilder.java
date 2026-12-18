@@ -91,7 +91,7 @@ public class MixinRecordCodecBuilder<O, F> {
 		 * 	the most amount of direct context required to diagnose any given issue.
 		 */
 		@Inject(method = "encode", at = @At("HEAD"), require = 0)
-		private void inspect(CallbackInfoReturnable<?> cir, @Local(argsOnly = true) Object object) {
+		private void inspect(CallbackInfoReturnable<?> cir, @Local(argsOnly = true, name = "input") Object object) {
 			if (object == null) {
 				ForbiddenStackWalker.dumpStackAndThrow(NullPointerException::new, this);
 			}
