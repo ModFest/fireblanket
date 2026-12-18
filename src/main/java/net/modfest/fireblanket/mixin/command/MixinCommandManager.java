@@ -2,7 +2,7 @@ package net.modfest.fireblanket.mixin.command;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.authlib.GameProfile;
-import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.ParseBox;
@@ -29,9 +29,7 @@ import java.time.LocalDateTime;
 
 @Mixin(Commands.class)
 public class MixinCommandManager {
-	@Shadow
-	@Final
-	private static Logger LOGGER;
+	@Shadow @Final private static Logger LOGGER;
 
 	/**
 	 * Log command executions.
@@ -43,23 +41,23 @@ public class MixinCommandManager {
 	private static void logPlayerCommands(CommandSourceStack executionContext, ParseBox.Result command, String commandString, CallbackInfo ci) {
 		if (!FireblanketConfig.get(ConfigSpecs.LOG_PLAYER_COMMANDS)) return;
 
-		CommandContextBuilder<CommandSourceStack> context = parseResults.getContext();
-		CommandSourceStack source = context.getSource();
-		if (!source.isPlayer()) return;
+		if (!executionContext.isPlayer()) return;
 
-		String baseCommand = CommandUtils.findSourceNode(context.getNodes().getFirst().getNode()).getName();
-		if (FireblanketConfig.get(ConfigSpecs.IGNORED_COMMAND_LOGS).contains(baseCommand)) {
-			return;
-		}
+		try {
+			String baseCommand = CommandUtils.findSourceNode(command.unpack().getTopContext().getNodes().getFirst().getNode()).getName();
+			if (FireblanketConfig.get(ConfigSpecs.IGNORED_COMMAND_LOGS).contains(baseCommand)) {
+				return;
+			}
 
-		Component message = Component.translatable("chat.type.admin", TextUtil.ofRunner(source), Component.literal("/" + command));
+			Component message = Component.translatable("chat.type.admin", TextUtil.ofRunner(executionContext), Component.literal("/" + command));
 
-		CommandUtils.sendToTeam(source, message);
+			CommandUtils.sendToTeam(executionContext, message);
 
-		OffthreadFileWriter.write(
-			toLog(source, commandString),
-			FireblanketConstants.COMMAND_LOGS_FILE
-		);
+			OffthreadFileWriter.write(
+				toLog(executionContext, commandString),
+				FireblanketConstants.COMMAND_LOGS_FILE
+			);
+		} catch (CommandSyntaxException _) {}
 	}
 
 	@Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/commands/CommandSourceStack;sendFailure(Lnet/minecraft/network/chat/Component;)V", ordinal = 0), method = "performCommand")
