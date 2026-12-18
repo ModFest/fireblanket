@@ -8,7 +8,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.datafixers.DataFixer;
 import it.unimi.dsi.fastutil.io.FastBufferedInputStream;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
@@ -52,7 +52,7 @@ public abstract class MixinPersistentStateManager {
 	private DataFixer fixerUpper;
 	@Shadow
 	@Final
-	private HolderLookup.Provider registries;
+	private HolderGetter.Provider registries;
 
 	@Shadow
 	private Path getDataFile(Identifier id) {
