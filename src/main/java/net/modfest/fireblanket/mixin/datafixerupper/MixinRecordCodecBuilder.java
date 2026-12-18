@@ -104,7 +104,7 @@ public class MixinRecordCodecBuilder<O, F> {
 		 * @reason Common crash point
 		 */
 		@Redirect(
-			method = "lambda$lift1$1",
+			method = "lambda$lift1$2",
 			at = @At(
 				value = "INVOKE",
 				target = "Ljava/util/function/Function;apply(Ljava/lang/Object;)Ljava/lang/Object;"
