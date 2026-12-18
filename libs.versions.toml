@@ -12,8 +12,8 @@ playerRoles = "1.12.0"
 sodium = "0.9.4+mc26.4"
 flywheel = "1.0.4-27"
 vanillin = "1.1.3-27"
-worldeditCore = "7.4.6-SNAPSHOT"
-worldeditFabric = "7.4.6-SNAPSHOT"
+worldeditCore = "7.4.7-SNAPSHOT"
+worldeditFabric = "7.4.7-SNAPSHOT"
 
 glowcase = "2.5.0+26.1"
 
@@ -34,7 +34,7 @@ sodium = { group = "net.caffeinemc", name = "sodium-fabric", version.ref = "sodi
 flywheel = { group = "dev.engine-room.flywheel", name = "flywheel-fabric-1.21.1", version.ref = "flywheel" }
 vanillin = { group = "dev.engine-room.vanillin", name = "vanillin-fabric-1.21.1", version.ref = "vanillin" }
 worldeditCore = { group = "com.sk89q.worldedit", name = "worldedit-core", version.ref = "worldeditCore" }
-worldeditFabric = { group = "com.sk89q.worldedit", name = "worldedit-fabric-mc26.3", version.ref = "worldeditFabric" }
+worldeditFabric = { group = "com.sk89q.worldedit", name = "worldedit-fabric-mc26.4", version.ref = "worldeditFabric" }
 
 # We want its bakery. It's useful. :3
 glowcase = { group = "maven.modrinth", name = "glowcase", version.ref = "glowcase" }
